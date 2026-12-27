@@ -1,0 +1,11 @@
+Copyright (C) Dave Goel 2026--now.
+
+All rights reserved for our own Lean sources and their documentation, see LICENSE.
+The following adaptation is included under the Apache License 2.0, see licenses/Apache-2.0.txt.
+
+lean/PipePeakGrowth/Defs.lean and lean/RegistryChallenge.lean adapt pipe,
+disk, six-state ODE, and contour definitions from J. Chandler's Pipeflow
+verification archive (Linear stability of Hagen--Poiseuille flow at every
+Reynolds number, December 18, 2026, Apache License 2.0) to Lean v4.37.1
+module format.
+https://doi.org/10.5281/zenodo.25445398

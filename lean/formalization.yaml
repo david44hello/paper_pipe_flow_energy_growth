@@ -1,0 +1,217 @@
+version: v0.4
+project:
+  name: >-
+    Worst-Case Energy Growth in Linearized Pipe Flow Proven to Scale as the Reynolds Number Squared (partial proof: from cited results and twelve assumed paper hypotheses)
+  description: >-
+    On the circular pipe Omega = D x Z where D is the unit disk and Z is either the infinite line R
+    or a periodic circle R/(b Z) of axial length b >= 1, with unnormalized Lebesgue volume measure,
+    complex L^2 velocity space, solenoidal Hilbert space H, inhomogeneous H^1 and H^2 norms, no-slip
+    space H^1_0, positive Dirichlet Stokes operator A = -P Delta, and linearized Hagen--Poiseuille
+    generator L_nu u = -nu A u - P(V d_z u - 2 W(u) e_z) around V(r) = 1 - r^2 with viscosity nu = 1/R.
+    Theorem 1.1 (PipePeakGrowth.theorem_1_1). Given explicit input structures CWZGoelInputs (eight
+    positive constants only), StandardPDEInputs (combining textbook PDE facts with seven assumed
+    paper-specific linear hypotheses), and ChandlerInputs, there exist constants c, C, nu_* > 0
+    depending only on the given input records (not on nu or pipe length) such that on the infinite
+    pipe and every periodic pipe of length b >= 1, for all 0 < nu <= nu_*, the operator L_nu
+    generates a C_0-semigroup S_nu(t) with imaginary-axis resolvent R(i tau) = (i tau - L_nu)^{-1}
+    satisfying ||S_nu(t)|| <= C nu^{-1} exp(-c nu t) for all t >= 0,
+    c nu^{-2} <= sup_{t >= 0} ||S_nu(t)||^2 <= C nu^{-2}, and
+    c nu^{-2} <= ||R(0)|| <= sup_{tau in R} ||R(i tau)|| <= C nu^{-2}.
+    Theorem 1.2 (PipePeakGrowth.theorem_1_2). Given the same linear inputs plus NonlinearPDEInputs
+    (five assumed Section 2 and Section 8 hypotheses, including strong_evolution at decay weight
+    gamma/2), there exist constants eps, c, C, nu_* > 0 depending only on the input records (not on
+    nu or pipe length) such that on the same pipes and for 0 < nu <= nu_*, every real solenoidal
+    no-slip initial datum u_in in H^1_0 intersect H with ||u_in||_{H^1} <= eps nu^4 yields a global
+    strong solution u of the projected perturbed no-slip Navier--Stokes equations (1.1), unique
+    among real-valued global strong solutions, continuous in H^1_0 intersect H and locally
+    square-integrable in H^2, satisfying
+    sup_{t >= 0} exp(c nu t)(nu ||u(t)||_2 + nu^{5/3} ||u(t)||_{H^1}) +
+    nu^{13/6} ||exp(c nu t) u||_{L^2_t H^2} <= C ||u_in||_{H^1}.
+    Pressure reconstruction and uniqueness modulo functions of time are omitted from the Lean statement.
+  authors: [Dave Goel]
+  license: All rights reserved
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP, physics.flu-dyn]
+  msc2020: [76E05, 35Q30, 35B35, 47A10]
+sources:
+- title: "Worst-Case Energy Growth in Linearized Pipe Flow Proven to Scale as the Reynolds Number Squared"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25673497
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25673498
+  relationship: formalizes
+  note: >-
+    Version 1, December 27, 2026, DOI 10.5281/zenodo.25673498. Partial proof covering Theorems 1.1
+    and 1.2 (projected velocity solutions only) together with intermediate library lemmas in
+    CLAIM_MAP.tsv, conditional on cited results and twelve assumed paper hypotheses listed in README.md.
+- title: "Linear stability of Hagen--Poiseuille flow at every Reynolds number"
+  authors: [J. Chandler]
+  id: 10.5281/zenodo.25445398
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25445398
+  relationship: other
+  note: >-
+    Supplies ChandlerInputs: Theorem 1.1 (fixed-Reynolds-number exponential decay with length-independent
+    constants), section 3 scalar exclusion specialized to l = 0 (zeroNonzero, kappa > 0), Computations
+    6.1--6.2 (hboxes: box coverage for l > 0 and closed-box separation for l >= 0), Computations 7.1
+    and 7.3 (hstart, hwall for l > 0), and integrated contour monotonicity (hderiv for l > 0).
+- title: "Linear stability of pipe Poiseuille flow at high Reynolds number regime"
+  authors: [Q. Chen, D. Wei, Z. Zhang]
+  id: arXiv:1910.14245
+  type: paper
+  location: https://arxiv.org/abs/1910.14245
+  relationship: other
+  note: >-
+    Comm. Pure Appl. Math. 76 (2023), 1868--1964 (Propositions 4.2, 5.1, 5.2, 6.1, 7.1--7.2 and Lemma 6.1).
+    CWZGoelInputs holds eight positive constants only; radial equations (3.3), (3.5) and forcing formulas
+    are not formalized, and radial predicates combine CWZ/Goel bounds with this paper's own estimates.
+- title: "Laminar 3D periodic pipe flow resists turbulence below a power-law threshold at high Reynolds number"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25664026
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25664026
+  relationship: other
+  note: >-
+    Version 2 (2026). Lemma 3.1, Proposition 2.3, and Appendices A--B (including Remark B.3(b))
+    motivate the constants in CWZGoelInputs and part of AxisymRadialSystem and NonAxisymRadialSystem.
+- title: "The Navier--Stokes Equations: An Elementary Functional Analytic Approach"
+  authors: [Hermann Sohr]
+  id: "10.1007/978-3-0348-8255-2"
+  type: book
+  location: https://doi.org/10.1007/978-3-0348-8255-2
+  relationship: other
+  note: >-
+    Birkhauser, 2001, Ch. III--IV: Stokes operator, form bound, and background for local Stokes regularity.
+- title: "Mathematical Tools for the Study of the Incompressible Navier--Stokes Equations and Related Models"
+  authors: [Franck Boyer, Pierre Fabrie]
+  id: "10.1007/978-1-4614-5975-0"
+  type: book
+  location: https://doi.org/10.1007/978-1-4614-5975-0
+  relationship: other
+  note: >-
+    Springer, 2013, Ch. III--IV: background for Bogovskii inverse, Stokes regularity, and Rellich--Kondrachov compactness.
+- title: "Functional Analysis, Sobolev Spaces and Partial Differential Equations"
+  authors: [Haim Brezis]
+  id: "10.1007/978-0-387-70914-7"
+  type: book
+  location: https://doi.org/10.1007/978-0-387-70914-7
+  relationship: other
+  note: >-
+    Springer, 2011, Ch. 8--9: weak derivative uniqueness, Poincare inequality, and weak Sobolev compactness.
+- title: "One-Parameter Semigroups for Linear Evolution Equations"
+  authors: [Klaus-Jochen Engel, Rainer Nagel]
+  id: "10.1007/b97696"
+  type: book
+  location: https://doi.org/10.1007/b97696
+  relationship: other
+  note: >-
+    Springer, 2000, Ch. II: background for Hille--Yosida semigroup/resolvent theory and Laplace representation.
+- title: "Linear Ordinary Differential Equations"
+  authors: [Earl A. Coddington, Robert Carlson]
+  id: "10.1137/1.9781611971439"
+  type: book
+  location: https://doi.org/10.1137/1.9781611971439
+  relationship: other
+  note: >-
+    SIAM, 1997, Ch. 4: Frobenius regular-singular ODE theory motivating frobenius_ode_continuation.
+- title: "Ordinary Differential Equations and Dynamical Systems"
+  authors: [Gerald Teschl]
+  id: "10.1090/gsm/140"
+  type: book
+  location: https://doi.org/10.1090/gsm/140
+  relationship: other
+  note: >-
+    AMS, 2012, Ch. 2: continuous parameter dependence of ODE solutions motivating frobenius_ode_continuation.
+related_formalizations:
+- id: https://doi.org/10.5281/zenodo.25445398
+  relationship: builds-on
+  note: >-
+    Pipe, disk, six-state ODE, and contour definitions in PipePeakGrowth/Defs.lean are adapted from
+    J. Chandler's Apache-2.0 Pipeflow Lean archive (Zenodo 25445398) to Lean v4.37.1 module format.
+    Lean proves the pi/4 rotation (6.3), the Proposition 6.1 a priori estimate from an assumed tested
+    identity, an assumed compactness passage, and Lemma 5.1 with its assumed inputs (existence of the
+    resolvent is not proved), the radial parameter bounds (5.5)--(5.6) and limiting contour-sign
+    exclusion in Lemma 5.1 from assumed reductions/continuations, short-wave wall cancellation and
+    Lemmas 4.1--4.2, Section 7 band extraction and Laplace tail truncation, Lemma 8.1 from an assumed
+    pressure-trace bound, and the nu^4 Banach contraction for Theorem 1.2.
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Worst-Case Energy Growth in Linearized Pipe Flow Proven to Scale as the Reynolds Number Squared (partial proof: from cited results and twelve assumed paper hypotheses)
+  abstract: >-
+    Partial proof: derives Theorem 1.1 (uniform-in-length R^2 bounds for linear kinetic energy gain
+    and imaginary-axis resolvent norm) and Theorem 1.2 for projected velocity solutions without
+    pressure (length-independent R^{-4} strong nonlinear stability radius in H^1_0 with exponential
+    decay) on the infinite pipe and all periodic pipes of axial period at least one, from cited
+    results and twelve assumed hypotheses of this paper's own proof.
+status:
+  scope: >-
+    This is a partial proof (not for registry submission). Covers both main theorems of version 1
+    (Theorems 1.1 and 1.2, projected velocity solutions only in Theorem 1.2), parameterized
+    explicitly by CWZGoelInputs (eight positive constants only, no estimates), StandardPDEInputs,
+    NonlinearPDEInputs, and ChandlerInputs with no custom Lean axioms. Twelve fields across
+    StandardPDEInputs and NonlinearPDEInputs assume steps of this paper's own proof rather than
+    proving them (bogovskii_tested_identity, disk_compactness, disc_zero_kappa_inj,
+    limiting_disk_angular_mode, frobenius_ode_continuation, modal_to_semigroup, steady_disk_order1,
+    local_slab_stokes, slab_sum_infinite, slab_sum_periodic, stokes_pressure_trace_bound,
+    strong_evolution). Lemmas 4.1, 4.2, 5.1, 8.1 and Proposition 6.1 have library lemmas, outside
+    the two-theorem comparison. Prior-work discussion, numerical leading constants, pressure
+    reconstruction in Theorem 1.2, the real-disturbance equality remark for (1.3), and open problems
+    are outside the comparison. The zero counts concern the solution and its library;
+    RegistryChallenge contains the two open statements for comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    CWZGoelInputs contains eight positive constants and their bounds; the radial estimates enter
+    through AxisymRadialSystem and NonAxisymRadialSystem inside modal_to_semigroup. Twelve fields of
+    StandardPDEInputs and NonlinearPDEInputs assume steps argued in the paper (bogovskii_tested_identity,
+    disk_compactness, disc_zero_kappa_inj, limiting_disk_angular_mode, frobenius_ode_continuation,
+    modal_to_semigroup, steady_disk_order1, local_slab_stokes, slab_sum_infinite, slab_sum_periodic,
+    stokes_pressure_trace_bound, strong_evolution). Constants in Theorems 1.1 and 1.2 depend on the
+    input records, not on nu or pipe length. Theorem 1.1 proves BddAbove for both suprema explicitly.
+    Theorem 1.2 covers projected velocity solutions only, unique among real-valued global strong
+    solutions; pressure reconstruction and uniqueness modulo functions of time are omitted. The
+    variational Dirichlet eigenvalue dirichletSq carries explicit axis-vanishing and integrability
+    conditions. See WHAT_TO_READ.md.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: PipePeakGrowth
+  statements:
+  - source: "Theorem 1.1. Given CWZGoelInputs, StandardPDEInputs hCWZ, and ChandlerInputs, there exist constants c, C, nu_* > 0 depending only on the input records (not on nu or pipe length) such that on the infinite pipe and every periodic pipe of length b >= 1, for 0 < nu <= nu_*, the linearized operator L_nu generates a C_0-semigroup S_nu(t) with imaginary-axis resolvent R(i tau) satisfying (1.2) ||S_nu(t)|| <= C nu^{-1} exp(-c nu t), (1.3) c nu^{-2} <= sup_{t >= 0} ||S_nu(t)||^2 <= C nu^{-2}, and (1.4) c nu^{-2} <= ||R(0)|| <= sup_{tau in R} ||R(i tau)|| <= C nu^{-2}."
+    lean: PipePeakGrowth.theorem_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2. Given CWZGoelInputs, StandardPDEInputs hCWZ, NonlinearPDEInputs, and ChandlerInputs, there exist constants eps, c, C, nu_* > 0 depending only on the input records (not on nu or pipe length) such that on the same pipes and for 0 < nu <= nu_*, every real solenoidal no-slip initial datum u_in in H^1_0 intersect H with ||u_in||_{H^1} <= eps nu^4 yields a global strong solution u of the projected equation (1.1), unique among real-valued global strong solutions, continuous in H^1_0 intersect H and locally square-integrable in H^2, satisfying the weighted decay estimate (1.5). Pressure reconstruction and uniqueness modulo functions of time are omitted."
+    lean: PipePeakGrowth.theorem_1_2
+    module: RegistryChallenge
+    status: proved
