@@ -1,0 +1,1169 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Worst-Case Energy Growth in Linearized Pipe Flow Proven to Scale as the Reynolds Number Squared},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Energy growth in pipe flow]{Worst-Case Energy Growth in Linearized Pipe Flow Proven to Scale as the Reynolds Number Squared}
+\author{Dave Goel}
+\subjclass[2020]{Primary 76E05; Secondary 35Q30, 35B35, 47A10}
+\keywords{Hagen--Poiseuille flow, pipe flow, transient growth, resolvent bounds, linearized Navier--Stokes equations, hydrodynamic stability, transition threshold}
+
+\newcommand{\RR}{\mathbb R}
+\newcommand{\DD}{\mathbb D}
+\newcommand{\TT}{\mathbb T}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\art}{\mathrm{a}}
+\newcommand{\cor}{\mathrm{b}}
+\newcommand{\mA}{\mathsf A}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Dop}{\mathcal D}
+\newcommand{\Hs}{\mathcal H}
+\newcommand{\lp}{\lesssim}
+\newcommand{\lam}{\lambda}
+\newcommand{\zax}{e_z}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25673498}{December 27, 2026, 02:45 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/LWDDW.XSPQS}{mathpreprints.org/LWDDW.XSPQS}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We study small disturbances of laminar flow in a circular pipe with no-slip walls, driven by a fixed pressure gradient (Hagen--Poiseuille flow), at high Reynolds number $R$.
+For the linearized equations we prove that the supremum of the kinetic energy gain over all times and all initial disturbances is of order $R^2$: it lies between $cR^2$ and $CR^2$ with absolute constants $c,C>0$.
+The $L^2$ norm of the velocity disturbance is amplified at most by the factor $CR\exp(-ct/R)$ at time $t$.
+The largest velocity response to a time-harmonic force, that is, the supremum of the resolvent norm on the imaginary axis, is of order $R^2$ as well.
+These bounds hold with the same constants on the infinite pipe and on all periodic pipes whose axial period is at least one pipe radius. The upper bounds are uniform in all wave numbers, and the lower bounds concern the suprema over all disturbances and forces.
+The proof subtracts the transported Stokes flow and estimates the two factors of energy production separately, using a cancellation in the wall corrector.
+For waves of length comparable to $R$ or longer it passes to a singular limit and takes computer-assisted results of Chandler as an input.
+For the nonlinear Navier--Stokes equations, real divergence-free initial disturbances that vanish on the wall and have $H^1$ norm at most $cR^{-4}$ give unique global strong solutions, and the flow returns exponentially to the laminar profile, again uniformly in the length of the pipe.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/LWDDW.XSPQS}{mathpreprints.org/LWDDW.XSPQS} and \href{https://github.com/david44hello/paper_pipe_flow_energy_growth/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-27, 02:45 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25673498}{doi:10.5281/zenodo.25673498} (latest \href{https://doi.org/10.5281/zenodo.25673497}{25673497}) \textperiodcentered{} \href{https://github.com/david44hello/paper_pipe_flow_energy_growth/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+The kinetic energy of a disturbance in a pipe can grow substantially
+even when all linear modes decay. How large can the amplification become
+when one optimizes over the initial disturbance, time and spatial
+frequencies? And how large is the velocity response to a
+time-harmonic force? For the linearized equations at high Reynolds
+number $R$ we show that both suprema, of the kinetic energy gain and of the
+resolvent norm on the imaginary axis, are of order $R^2$, with constants
+that do not depend on the length of the pipe (Theorem~\ref{linear}).
+These are bounds for different operator norms: the energy gain is the square of a
+ratio of two velocity norms, and the harmonic response is a ratio of
+velocity to force. For the nonlinear equations we give a sufficient
+radius, of order $R^{-4}$ in $H^1$, within which every real divergence-free
+disturbance that vanishes on the wall decays exponentially
+(Theorem~\ref{nonlinear}).
+
+Let $\DD$ be the unit disk, $x\in\DD$, $r=|x|$, and
+$\Omega=\DD\times Z$ where $Z=\RR$ or $Z=\RR/(b\mathbb Z)$ with
+$b\ge1$. Use the unnormalized volume measure and the usual inhomogeneous
+Sobolev norms. In units of the pipe radius and centreline speed,
+$\nu=R^{-1}$ is viscosity. The profile $V(r)\zax$, $V=1-r^2$, has
+constant pressure gradient $-4\nu\zax$. We keep the imposed gradient
+fixed, so perturbation pressure is periodic in the periodic problem.
+No extra constraint is imposed on the flux of the axial mean.
+Set $W(u)=x\cdot u_\perp=r u_r$, with $u_\perp$ the two transverse
+components. The perturbation equations with no slip are
+\begin{equation}\label{ns}
+ u_t-\nu\Delta u+V\partial_z u-2W(u)\zax+\grad p
+ =-u\cdot\grad u,\qquad \Div u=0,\qquad u|_{r=1}=0 .
+\end{equation}
+Let $\Hs$ be the orthogonal complement in complex $L^2(\Omega)^3$ of
+gradients of $H^1$ potentials, $\PP$ the orthogonal projection
+onto $\Hs$ and $\mA=-\PP\Delta$ the positive Stokes operator. Write
+\[
+ \LL_\nu u=-\nu\mA u-\PP(V\partial_z u-2W(u)\zax),\qquad
+ D(\LL_\nu)=D(\mA)=H^2\cap H^1_0\cap\Hs,\qquad
+ S_\nu(t)=\exp(t\LL_\nu).
+\]
+The space $\Hs$ expresses zero normal trace and incompressibility.
+Write $\norm{\cdot}_2$ for the norm of $L^2(\Omega)$,
+$\norm{\cdot}_{\Hs\to\Hs}$ for the operator norm on $\Hs$ and $L^2_t$ for
+square integrability over $t\in(0,\infty)$.
+
+\begin{theorem}\label{linear}
+There are absolute constants $c,C,\nu_*>0$, independent of $\nu$ and of the
+length of the pipe, such that, on the infinite pipe
+$\Omega=\DD\times\RR$ and on every periodic pipe
+$\Omega=\DD\times\RR/(b\mathbb Z)$ with $b\ge1$, for $0<\nu\le\nu_*$,
+\begin{align}
+ \norm{S_\nu(t)}_{\Hs\to\Hs}&\le C\nu^{-1}\ee^{-c\nu t}\qquad (t\ge0),
+ \label{semigroup}\\
+ c\nu^{-2}\ \le\ \sup_{t\ge0}\norm{S_\nu(t)}_{\Hs\to\Hs}^2
+ &\le C\nu^{-2},\label{energygain}\\
+ c\nu^{-2}\ \le\ \norm{(-\LL_\nu)^{-1}}_{\Hs\to\Hs}
+ &\le \sup_{\tau\in\RR}\norm{(\ii\tau-\LL_\nu)^{-1}}_{\Hs\to\Hs}
+ \le C\nu^{-2}.\label{resgain}
+\end{align}
+\end{theorem}
+The supremum in \eqref{energygain} is that of the kinetic energy gain
+$\norm{S_\nu(t)u}_2^2/\norm{u}_2^2$, and it is the same for real
+disturbances (Section~\ref{sharpness}). The supremum in \eqref{resgain}
+is that of the ratio of the $L^2$ norms of the velocity and force
+amplitudes for forces with the time dependence $\exp(\ii\tau t)$.
+
+\begin{theorem}\label{nonlinear}
+There are absolute constants $\epsilon,c,C,\nu_*>0$ such that for the same
+pipes and $0<\nu\le\nu_*$, real data $u_{\rm in}\in H^1_0\cap\Hs$
+with $\norm{u_{\rm in}}_{H^1}\le\epsilon\nu^4$ give a unique global
+strong solution of \eqref{ns}, continuous in $H^1_0\cap\Hs$
+and locally square integrable in $H^2$. The pressure is determined
+up to functions of time. The velocity satisfies
+\begin{equation}\label{nonlin-decay}
+ \sup_{t\ge0}\ee^{c\nu t}\bigl(\nu\norm{u(t)}_2+
+     \nu^{5/3}\norm{u(t)}_{H^1}\bigr)
+ +\nu^{13/6}\norm{\ee^{c\nu t}u}_{L^2_t H^2}
+ \le C\norm{u_{\rm in}}_{H^1}.
+\end{equation}
+\end{theorem}
+
+\subsection*{Prior work and scope}
+Schmid and Henningson \cite{SH} identified the importance of axially
+independent rolls of angular order one in numerical optimization of
+energy growth. Meseguer and Trefethen \cite[(34), (38), Table~3]{MT}
+reported linear scaling in $R$ for peak velocity gain and quadratic
+scaling for the zero-frequency resolvent in that mode.
+\AA s\'en and Kreiss \cite[Theorems~3.1 and 4.2]{AK} proved resolvent
+estimates in a region of the spectral plane and a quadratic bound for
+selected wave numbers, including the predicted maximizing mode.
+They also explain \cite[p.~452]{AK} how, by earlier work of Kreiss,
+Lundbladh and Henningson \cite{KLH}, a resolvent bound in the whole
+unstable half-plane leads to a sufficient condition for nonlinear
+stability. Our proof of Theorem~\ref{nonlinear} uses instead estimates
+of the two factors of energy production.
+Theorem~\ref{linear} gives upper bounds uniform in all wave numbers
+and matching lower bounds for the unrestricted suprema. We do not
+claim attainment, a common growth law for individual modes, or sharp
+numerical constants.
+
+Chen, Wei and Zhang \cite{CWZ} proved high-Reynolds-number spectral
+stability for fixed periods and developed the coupled radial equations
+and wall corrections used here. We cite that paper by the numbers of its
+arXiv version. In an earlier paper \cite[Theorems~1.1--1.3]{Goel} we
+obtained quantitative semigroup and nonlinear estimates at fixed
+period, including a sufficient $H^1$ radius of order $\nu^{45/8}$.
+Sections~\ref{short} and~\ref{wall} below use its local forcing formulas,
+its spectral margin and its frequency estimates, and the last section
+adapts its pressure argument.
+Open Question~6.3 there asks how the threshold depends on the period
+and what holds in the infinite pipe. Theorem~\ref{nonlinear} gives a
+sufficient radius that is uniform in the length and covers the
+infinite pipe. The norms are not divided by the length, so this radius
+limits the disturbance as a whole. The dependence of the optimal exponent on the length
+remains open. A separate question is how much the radial
+velocity alone grows at a prescribed time and a fixed nonzero axial
+frequency. For this \cite{GoelA} gives a lower bound of order
+$\nu^{-1/3}$ at times of order $\nu^{-1/3}$. We do not use that result here.
+Chandler \cite[Theorem~1.1]{Ch} proved linear exponential decay for
+every Reynolds number with constants uniform in the period but with
+unspecified Reynolds dependence. We use that theorem and, separately,
+its underlying finite tests. Section~\ref{face} details the passage to
+a parameter face outside the physical finite-$R$ problem. We take
+the cited computer-assisted inequalities as inputs and did not repeat
+their verification.
+For any single fixed period, once $\nu$ is small enough depending on
+that period, the nonzero frequencies need only the short-wave analysis
+below, and the zero mode is triangular.
+
+At fixed finite period, the sharp growth restricted to nonzero axial
+frequencies is not determined here. On the infinite pipe, removing the single
+frequency zero leaves the $L^2$ operator norm unchanged. We use bands
+of small positive frequencies for the lower bound there. The nonlinear
+radius in Theorem~\ref{nonlinear} is sufficient and we do not claim
+optimality. In particular, it does not decide the question posed by
+Ma \cite{Ma} about disturbances of size $o(\nu)$ in $H^2$, which
+may be much larger.
+
+We include transport in an energy-contractive Stokes comparison problem.
+Its defect before Leray projection is purely axial. The reduced source
+terms contain at most one radial derivative, multiplied by the axial
+frequency. A further gain comes from estimating the axial velocity
+after the common part of two wall profiles cancels.
+
+\section{Reduction to the factors of energy production}\label{reduction}
+
+We use standard Stokes theory on the disk and the pipe, as in
+\cite[\S\S2 and 8]{Ch}. For clarity, the bound
+\begin{equation}\label{stokes}
+ \norm{v}_{H^2}\le C\norm{\mA v}_2
+\end{equation}
+is uniform in the length. The transverse Poincar\'e inequality gives
+the $H^1$ bound. For the remaining derivatives, on a slab of length four
+subtract the slab mean of the Stokes pressure. The bounded right inverse
+of divergence on the slab controls that pressure in $L^2$ by the local
+$L^2$ norm of $\mA v$ and $H^1$ norm of $v$. Multiply by an axial
+cutoff supported away from the ends and equal to one on the middle
+unit slab. The forcing of the cutoff Stokes problem is bounded in
+$L^2$ by the same norms, its divergence in $H^1$ by the velocity
+$H^1$ norm, and the divergence has zero integral. Apply smooth-domain
+Dirichlet Stokes regularity on the slab with ends rounded outside the
+support, as in \cite[\S8]{Ch}. Summing squares proves \eqref{stokes}.
+For a periodic pipe use the periodic lift and cover a period by unit
+slabs with bounded overlap, also for their enlargements since $b\ge1$.
+In particular $\norm{\mA^{1/2}v}_2=\norm{\grad v}_2$ on the form domain.
+The lower order terms are relatively bounded with relative bound zero.
+
+Use the axial Fourier transform and angular Fourier series in
+cylindrical components, with Parseval normalization. In a mode
+$\exp(\ii n\theta+\ii\ell z)$ write
+$\grad_\ell=(\grad_x,\ii\ell)$ and $\Delta_\ell=\Delta_x-\ell^2$
+on Cartesian components. Conjugation and reflection let us assume
+$n,\ell\ge0$. The radial norm uses $r\dd r$ on $(0,1)$, omitting
+common angular factors. Each fiber uses the projection orthogonal to
+$\grad_\ell H^1(\DD)$, and has compact-resolvent Stokes operator.
+The decomposition follows from the orthogonal form decomposition,
+or \cite[\S8]{Ch}. In particular it applies on the line. There the
+fiber at zero does not contribute to the direct integral.
+
+Fix a small absolute $\gamma>0$ chosen below. In the linear forced
+equation put $u=\ee^{\gamma\nu t}u_{\rm phys}$ and
+$g=\ee^{\gamma\nu t}g_{\rm phys}$, so
+\begin{equation}\label{forced}
+ u_t=(\LL_\nu+\gamma\nu)u+\PP g,\qquad u(0)=u_{\rm in}.
+\end{equation}
+Begin with smooth time-compact forcing. Write $\norm{\cdot}_{t,2}$
+for the norm in $L^2(0,\infty;L^2)$, either on a mode or on the
+whole pipe, and $X=\norm{u_{\rm in}}_2+\nu^{-1/2}\norm g_{t,2}$
+in the corresponding space. We will prove
+\begin{equation}\label{L2goal}
+ \sup_t\norm{u(t)}_2+\sqrt\nu\norm{\grad u}_{t,2}
+ +\norm{W(u)}_{t,2}\le C\nu^{-1}X .
+\end{equation}
+Indeed in each mode, with the inner product linear in the first argument,
+\begin{equation}\label{energy}
+ \tfrac12\partial_t\norm u_2^2+\nu\norm{\grad_\ell u}_2^2
+ =\gamma\nu\norm u_2^2+2\re\ip{W(u)}{u_z}+\re\ip g u .
+\end{equation}
+The shift and the last term are controlled using transverse Poincar\'e
+and Young's inequality. Thus it suffices to bound
+\begin{equation}\label{product}
+ \norm{W(u)}_{t,2}\le C\nu^{-1}X,\qquad
+ \norm{W(u)}_{t,2}\norm{u_z}_{t,2}\le C\nu^{-2}X^2 .
+\end{equation}
+Indeed with $\gamma$ smaller than one quarter of the transverse
+Dirichlet eigenvalue, integration of \eqref{energy} gives
+\[
+ \sup_t\norm u_2^2+\nu\norm{\grad_\ell u}_{t,2}^2
+ \lp X^2+\norm{W(u)}_{t,2}\norm{u_z}_{t,2}.
+\]
+We use the product before summing over modes. The energy inequality
+already gives \eqref{L2goal} directly if
+$\nu((n-1)_+^2+\ell^2)\ge4$, since the circular Cartesian polarizations
+have orders $n\pm1$ and the axial component has order $n$.
+In the rest of the proof we may therefore restrict to
+\begin{equation}\label{box}
+ n,\ell\le3\nu^{-1/2}.
+\end{equation}
+The exact mean $\ell=0$ consists of transverse Stokes flow and a
+Dirichlet heat equation forced by $2W(u)$ and the axial forcing.
+Testing each successively yields $\norm{u_\perp}_{t,2}\lp\nu^{-1/2}X$
+and $\norm{u_z}_{t,2}\lp\nu^{-3/2}X$, as required.
+
+For $\ell>0$ and a large fixed constant $K$ we treat $\ell\ge K\nu$
+in Sections~\ref{short}--\ref{wall} and $0<\ell\le K\nu$ in
+Sections~\ref{face}--\ref{long}. All inequalities hold also for
+smaller nonnegative choices of $\gamma$. The constants in the
+quantitative bounds are absolute once $K$ is fixed. Auxiliary
+fixed-mode decay prefactors, local continuation neighborhoods,
+frequency bandwidths used for lower bounds and coefficients in
+the uniqueness argument need not be uniform.
+
+\section{Transport subtraction and radial inputs}\label{short}
+
+Assume \eqref{box} and $\ell\ge K\nu$. Put $q=\ell/\nu$, so
+$q\ge K$ and $\ell^3\le 9q$. Let $p$ in this section denote a
+\emph{velocity}, the solution of \eqref{forced} with $2W\zax$ deleted,
+using exactly the same initial value and forcing.
+The projected transport is skew on the fiber, and hence
+\begin{equation}\label{pbound}
+ \sup_t\norm{p(t)}_2+\sqrt\nu\norm{\grad_\ell p}_{t,2}\lp X .
+\end{equation}
+Then $v=u-p$ solves the full linear equation from zero data with
+unprojected forcing $f=2W(p)\zax$. We claim
+\begin{equation}\label{target}
+ \norm{W(v)}_{t,2}\lp\nu^{-1}d X,\qquad
+ \norm{v_z}_{t,2}\lp\nu^{-1}d^{-1} X,\qquad
+ d=\min(\sqrt\ell,1).
+\end{equation}
+This suffices for \eqref{product} since $d\ge\sqrt\nu$ and
+\eqref{pbound} gives both inequalities for $p$.
+
+The time Fourier transform of the zero extension of $v$ solves
+$(s-\LL_\nu)\widehat v=\PP\widehat f$ at
+$s=-\gamma\nu+\ii\tau$. To justify this before obtaining a uniform
+bound, regard a single mode as periodic with period $2\pi/\ell$.
+Lemma~3.1 and (B.8) of \cite{Goel} give a spectral margin
+$2\mu$ with $\mu=c_*\sqrt{\nu\ell/(2\pi)}$. Indeed their smallness
+requirements have the form
+\[
+ \nu\le C_1\min(\ell,1),\qquad
+ \nu\ell\le C_2,\qquad \nu\le C_3\ell
+\]
+for positive absolute constants. These hold by choosing $K$ large
+and $\nu_*$ small in \eqref{box}. We take $\gamma\nu\le\mu$.
+On each fixed mode, analyticity and the spectral margin give
+exponential decay of the weighted $u$ after the support of $g$.
+The transverse Poincar\'e inequality gives the same conclusion
+for $p$ by the comparison energy estimate. Thus $v=u-p$ belongs to
+$L^2$ in time although $2W(p)$ need not have compact time support.
+The zero initial value of $v$ removes the boundary term in the time
+transform. No period-dependent norm constant from this argument is
+used below.
+
+Suppress time Fourier hats. Use the radial operators
+\[
+ \widehat\Delta=\partial_r^2+r^{-1}\partial_r-n^2/r^2-\ell^2,\quad
+ \lambda=1+s/(\ii\ell),\qquad
+ \ell\im\lambda=\gamma\nu .
+\]
+For $n\ge1$ put
+\[
+ N=n^2+r^2\ell^2,\quad a=2r\ell^2/N,\quad
+ \Dop=\widehat\Delta-a\partial_r,\quad
+ W=W(v),\quad W_1=\Dop W,\quad U=x\cdot(\Delta_\ell v)_\perp .
+\]
+We use the reduction of \cite[\S2]{CWZ} with the local inhomogeneous
+formulas of \cite[Proposition~2.3]{Goel}. In our special case
+\begin{equation}\label{coupled}
+ \begin{aligned}
+ -\nu(2\widehat\Delta U-\Dop^*W_1)+\ii\ell(\lambda-r^2)U&=F_1,\\
+ -\nu\Dop U+\ii\ell(\lambda-r^2)W_1+4\ii n^2\ell W/N&=F_2,\\
+ F_1=-\ii\ell r f_z',\qquad F_2&=F_1-2\ii\ell n^2 f_z/N .
+ \end{aligned}
+\end{equation}
+The formal adjoint uses measure $r\dd r$. At $r=1$ we have
+$W=W'=0$ and $U=W_1$. The axial recovery identity is
+\begin{equation}\label{recovery}
+ 2\ii\ell v_z=U-\widehat\Delta W=U-W_1-a W'.
+\end{equation}
+For $n=0$ let $D=\partial_r^2+r^{-1}\partial_r-r^{-2}-\ell^2$.
+Then $\Omega_1=Dv_r$ satisfies
+\begin{equation}\label{scalar}
+ -\nu D\Omega_1+\ii\ell(\lambda-r^2)\Omega_1
+ =G=-\ii\ell f_z',\qquad v_r(1)=v_r'(1)=0 .
+\end{equation}
+All solutions have the regular behavior at zero. Write $S(\tau)$ for
+the radial $L^2$ norm of $(F_1,F_2)$ or $G$, respectively. The special
+forcing has removed one derivative, giving
+\begin{equation}\label{source}
+ \norm{S}_{L^2_\tau}\lp \ell\norm{W(p)}_{L^2_t H^1(\DD)}
+ \lp \ell\nu^{-1/2}X .
+\end{equation}
+The reductions can first be used for smooth axial forcing on the disk.
+Smooth forcing is dense in $H^1$, and the estimates just in terms of
+this norm pass to the limit by continuity of the velocity resolvent
+at each fixed frequency. This avoids a trace assumption on $f_z'$.
+
+\subsection{Angular order zero}
+We give details because loss at small $\ell$ would affect the result.
+Use the decomposition of \cite[Appendix B, proof of Proposition~3.4]{Goel}
+for \eqref{scalar}. Write
+$\Omega_1=\Omega^{\art}+\beta\Omega^{\cor}$, where the artificial
+solution has $\Omega^{\art}(1)=0$, and the homogeneous solution has
+$\Omega^{\cor}(1)=1$. The associated radial velocities $R^j$ solve
+$DR^j=\Omega^j$ with $R^j(1)=0$. Thus
+$\beta=-(R^{\art})'(1)/(R^{\cor})'(1)$.
+We use \cite[Propositions~7.1--7.2]{CWZ} as stated with the parameter
+clarifications of \cite[Proposition B.2 and Remark B.3]{Goel}.
+For clarity, the split in \cite[Remark B.3(b)]{Goel} applies here and
+in Section~\ref{wall}. It covers all spectral parameters used here. The
+case split printed in the arXiv version of \cite[\S\S5.3 and 7]{CWZ} omits
+part of the regime near $\lambda=1$, where the critical radius approaches
+the wall.
+For angular order $n$ put $j=\max(1,n)$ and
+$B_j^2=j^2+\ell^2+q|\lambda-1|$. Split at $B_j=C_0q^{1/3}$ for a
+sufficiently large absolute $C_0$. On the upper branch the
+frozen-coefficient condition follows from
+$\ell\im\lambda=\gamma\nu\le\nu(j^2+\ell^2)/3$, taking
+$\gamma\le1/3$. On the lower branch let
+\[
+ L=(2q)^{1/3},\qquad d_A=(\lambda-1)/2-\ii(j^2+\ell^2)/(2q).
+\]
+Then $|Ld_A|\le 2^{-2/3}C_0^2$,
+$\im(Ld_A)\le0$ and $j+\ell\le\sqrt2\,C_0q^{1/3}$.
+This is the Airy regime. For the principal wall derivative see
+\cite[(5.17) and the calculation after (7.11)]{CWZ}.
+The split by $B_j$ covers all cases even when $\lambda$
+is very close to one.
+
+In particular, (B.7), (B.10)--(B.11) in \cite{Goel} and the two estimates for the
+corrector immediately following (B.11) give
+\begin{align}
+ \norm{\Omega^{\art}}_2 &\lp \nu^{-1}q^{-1/2} S,\qquad
+ |(R^{\art})'(1)|\lp \nu^{-1}q^{-5/6}S,\label{axart}\\
+ \frac{\norm{\Omega^{\cor}}_2}{|(R^{\cor})'(1)|}
+ &\lp (q|\lambda|)^{1/4}+q^{1/3}+1+\sqrt\ell .
+ \label{axwall}
+\end{align}
+Here and below we use those estimates before replacing inverse powers
+of $\ell$ by period-dependent constants. For $|\lambda|\le2$, the
+right side of \eqref{axwall} is $O(q^{1/3})$. For $|\lambda|>2$,
+$\im\lambda=\gamma/q$ and $\re\lambda-r^2$ has constant sign and
+modulus at least $c|\lambda|$ on the disk. The imaginary part of the
+Dirichlet equation tested with $\Omega^{\art}$ gives
+$\norm{\Omega^{\art}}_2\lp S/(\nu q|\lambda|)$.
+The same bound applies to $|(R^{\art})'(1)|$ by pairing with the
+regular solution of $DJ=0$, $J(1)=1$, which satisfies $0\le J\le r$.
+Thus in both cases $\norm{\Omega_1}_2\lp \nu^{-1}q^{-1/2}S$.
+By the Dirichlet energy identity for $D$ and divergence,
+\[
+ \norm{v_r}_2\le(1+\ell^2)^{-1}\norm{\Omega_1}_2,\qquad
+ \norm{v_z}_2\le\ell^{-1}(1+\ell^2)^{-1/2}\norm{\Omega_1}_2 .
+\]
+Since $\nu^{-1}q^{-1/2}\ell\nu^{-1/2}=\nu^{-1}\sqrt\ell$,
+Plancherel and \eqref{source} give \eqref{target}.
+Any uncoupled swirl in the comparison solution was already controlled
+in \eqref{pbound}.
+
+\section{Nonzero angular orders and the common wall profile}\label{wall}
+
+Fix $n\ge1$ and put
+\[
+ m=n+\ell,\qquad Z_*= (nq)^{1/2}+(q^2|\lambda|)^{1/3},\qquad
+ A=(q|\lambda-1|)^{1/2}+q^{1/3}+m .
+\]
+We list the needed inputs of \cite[Propositions~4.2, 5.1, 5.2 and 6.1,
+Lemma~6.1]{CWZ} using \cite[Appendices A--B]{Goel}, including
+Remark B.3 for the complex spectral parameter and, in its part (b), the
+split by $B_j$ described in Section~\ref{short}. In particular the
+smallness conditions hold by $\ell\im\lambda=\gamma\nu$ and
+$\nu/\min(\ell,1)$ small. We do not invoke uniformity in the period
+of the final estimate of either paper.
+
+Existence for the auxiliary problems is as in
+\cite[Theorem A.3 and Proposition A.4]{Goel}.
+The artificial solution of \eqref{coupled} has $W=W_1=U=0$ at
+the wall. The wall solution of the homogeneous system has $W=0$
+and $W_1=U=1$ there. Denote the corresponding triples by superscripts
+$\art,\cor$. The physical triple is their sum with coefficient
+$\beta=-(W^{\art})'(1)/(W^{\cor})'(1)$ on the wall solution.
+By \cite[(B.2), (B.3), (B.5)]{Goel},
+\begin{equation}\label{base}
+ \norm{(W_1^{\art},U^{\art})}_2\lp\frac{S}{\nu Z_*},
+ \qquad
+ |\beta|\lp \frac{A m^{5/4} S}{\nu n q^{1/4} Z_*^{3/4}} .
+\end{equation}
+Here (B.2) contributes $\nu Z_*$ and the wall derivative estimate
+uses $\ell^{-1/4}(\nu Z_*)^{-3/4}=\nu^{-1}q^{-1/4}Z_*^{-3/4}$.
+
+Following \cite[(6.2)--(6.3)]{CWZ}, split
+\[
+ (W^{\cor},W_1^{\cor},U^{\cor})=(W_a,U_a,U_a)+(W_e,W_{1,e},U_e),
+\]
+where $(-\nu\Dop+\ii\ell(\lambda-r^2))U_a=0$,
+$\Dop W_a=U_a$, $U_a(1)=1$, $W_a(1)=0$.
+The error triple satisfies the artificial system with forcing
+\[
+ \bigl(\nu(2\widehat\Delta-\Dop^*-\Dop)U_a,
+                 -4\ii n^2\ell W_a/N\bigr).
+\]
+Lemma~6.1 of \cite{CWZ} and the first estimate in its proof give
+the following bounds, also using $m\asymp\sqrt{n^2+\ell^2}$:
+\begin{align}
+ S_e &\lp \nu\ell^2 n^2m^{-4}A^{-1/2}
+                 +n^2\ell m^{-5/2}A^{-2},\label{errorforce}\\
+ \int_0^\rho |U_a|^2 r\dd r &\lp A^{-1}\exp(-c(1-\rho)A),
+                 \qquad 0<\rho\le1 .\label{local}
+\end{align}
+Here $S_e$ denotes the radial norm of this pair of forces.
+
+\begin{lemma}\label{err}
+The combined artificial part satisfies
+\[
+ \norm{(W_1^{\art},U^{\art})+\beta(W_{1,e},U_e)}_2
+ \lp S/(\nu Z_*).
+\]
+\end{lemma}
+\begin{proof}
+It suffices by \eqref{base} to check $|\beta|S_e\lp S$.
+The first contribution from \eqref{errorforce}, divided by $S$ for
+$S>0$, is bounded up to an absolute factor by
+\[
+ \ell^2n m^{-11/4} A^{1/2} q^{-1/4} Z_*^{-3/4}.
+\]
+Use $A^{1/2}\lp(q|\lambda|)^{1/4}+q^{1/4}+\sqrt m$.
+The first two terms cost at most
+$C\ell^{1/4}(q^{-1/2}+q^{-3/8})$ since $Z_*\ge(q^2|\lambda|)^{1/3}$
+and $Z_*\ge\sqrt q$. The last costs at most
+$C\ell^{3/4}q^{-5/8}$. All are bounded because $\ell^3\le9q$.
+The second contribution is bounded by
+\[
+ Cn m^{-5/4} q^{3/4} A^{-1}Z_*^{-3/4}.
+\]
+For $|\lambda|\ge1/2$ use $A\ge q^{1/3}$, $Z_*\gtrsim q^{2/3}$.
+Otherwise $A\gtrsim\sqrt q$ and $Z_*\ge\sqrt q$.
+This proves the estimate, with $S=0$ immediate.
+\end{proof}
+
+\begin{lemma}\label{walldecay}
+The common profile obeys
+\begin{equation}\label{profile}
+ m\norm{W_a}_2+\norm{W_a'}_2\lp A^{-3/2},\qquad
+ \norm{aW_a'}_2\lp \min(1,\ell^2/n^2) A^{-3/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a regular $w$ vanishing at the wall write
+$E_m(w)^2=\norm{w'}_2^2+n^2\norm{w/r}_2^2+\ell^2\norm w_2^2$.
+Integration by parts gives
+\[
+ -\re\ip{\Dop w}w
+ = E_m(w)^2-\int_0^1\frac{2\ell^2n^2}{N^2}|w|^2r\dd r
+ \ge\tfrac12 E_m(w)^2 ,
+\]
+since $2r^2\ell^2 n^2/N^2\le1/2$. The one-sided Hardy inequality
+on $[1/2,1]$ and the ordinary $L^2$ bound on its complement give
+$\norm{w/(1-r)}_2\lp E_m(w)$. By integrating \eqref{local} against
+$2(1-\rho)\dd\rho$ we get $\norm{(1-r)U_a}_2\lp A^{-3/2}$.
+Testing $\Dop W_a=U_a$ with $W_a$ now gives the first assertion.
+For $\ell\le n$ use $a\le2\ell^2/n^2$. For $\ell>n$ use $a\le4$
+on $r\ge1/2$. Take a cutoff $\chi$ equal to one up to $1/2$ and zero
+past $3/4$. Then
+\[
+ \Dop(\chi W_a)=\chi U_a+2\chi' W_a'
+                +(\chi''+(r^{-1}-a)\chi')W_a
+\]
+has norm $O(A^{-3/2})$ by \eqref{local} and the first assertion.
+Coercivity and $\norm w_2\lp m^{-1}E_m(w)$ give
+$E_m(\chi W_a)\lp m^{-1}A^{-3/2}$. On the inner half use
+$a\le\ell/n\le m$. This proves \eqref{profile}.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{target} for $n\ge1$]
+For the combined artificial part, Lemma~\ref{err} and \eqref{source}
+give a time-frequency $L^2$ bound on $(W_1,U)$ of
+$C\nu^{-1}\sqrt{\ell/n}\,X$. Coercivity gives
+$\norm W_2\lp m^{-2}\norm{W_1}_2$ and
+$\norm{aW'}_2\lp(\ell/n)m^{-1}\norm{W_1}_2$.
+Thus \eqref{recovery} bounds the contribution to $v_z$ by
+$C\ell^{-1}\norm{(W_1,U)}_2$. These two estimates give
+\eqref{target} for this part.
+
+For the remaining triple $\beta(W_a,U_a,U_a)$, the term $U-W_1$
+vanishes identically in \eqref{recovery}. Thus \eqref{profile} controls
+the two outputs by $C|\beta|A^{-3/2}$ times, respectively,
+\[
+ m^{-1},\qquad \ell^{-1}\min(1,\ell^2/n^2).
+\]
+Since $A\ge q^{1/3}$ and $Z_*\ge q^{1/2}$, \eqref{base} and
+\eqref{source} give
+\begin{align*}
+ \norm{\beta A^{-3/2}}_{L^2_\tau}
+ &\lp \frac{m^{5/4}}{\nu n}q^{-1/4-1/6-3/8}
+             \ell\nu^{-1/2}X
+ =\nu^{-1}\sqrt\ell\,\frac{m^{5/4}}{n}q^{-7/24}X .
+\end{align*}
+For $n\ge\ell$ the two dimensionless factors after multiplication
+are bounded by $C\sqrt\ell\,n^{-3/4}$ and
+$C\ell^{3/2}n^{-7/4}$, respectively. They suffice for \eqref{target}.
+For $n<\ell$ they are both bounded by $C\ell^{3/4}q^{-7/24}$
+which is $O(1)$ because $\ell^3\le9q$. Here $d=1$.
+Plancherel completes the proof.
+\end{proof}
+
+\section{Exclusion for the limiting disk problem}\label{face}
+
+The remaining range has $\ell=\nu\kappa$ with $\kappa$ bounded.
+The axial component in velocity units can be much larger than the
+transverse one. In the next section we rescale it by $\nu$. We first
+establish the required kernel statement for the resulting limit.
+
+\begin{lemma}\label{limit}
+Let $\kappa\ge0$, $\sigma\in\ii\RR$ and
+$H_0=\sigma+\ii\kappa V-\Delta_x$. Suppose a transverse vector $a$
+and scalar $w$ in $H^1_0(\DD)$ solve
+\begin{equation}\label{pencil}
+ H_0 a+\grad_x\pi=0,\quad H_0w-2W=d_0,\quad
+ \Div_x a=-\ii\kappa w,\quad \int_\DD w=0,\qquad W=x\cdot a,
+\end{equation}
+with $\pi\in L^2(\DD)$ and spatial constant $d_0$. Then $a=w=0$.
+\end{lemma}
+
+The proof uses \cite[Computations 3.1, 6.1--6.2 and 7.1--7.3]{Ch}.
+We specify how the domains of these inputs enter. In Chandler's
+notation $L=\ell^2$ and $\kappa=\ell R$. For $\kappa>0$ the face
+$L=0$ cannot be reached at finite $R$. In particular pointwise
+spectral stability for finite $R$ does not give Lemma~\ref{limit}.
+We use the parameter ranges in the companion declarations
+\cite[\texttt{lean/Pipeflow/Main.lean}, hypotheses
+\texttt{hsign}, \texttt{hboxes}, \texttt{hstart}, \texttt{hderiv},
+\texttt{hwall}]{Ch}. The coverage and large-product contour tests
+there have $\ell>0$. The separation test on the closed boxes
+allows $\ell=0$. The declarations record assumptions on the finite
+tests, whose verification is given separately in \cite{Ch}.
+
+\subsection{Reduction at the limiting parameters}
+Standard disk elliptic and Stokes regularity gives smoothness up to the
+boundary by alternating the scalar and the prescribed-divergence
+Stokes equations. At $\kappa=0$ test with $a$ and then $w$ and take
+real parts. For $\kappa>0$ put $\sigma=-\ii\kappa c$ with $c\in\RR$.
+Work in one angular mode. If $W=0$, testing with $w$ and then $a$
+again gives zero, so take $W\ne0$. Write
+$D_j=\partial_r^2+r^{-1}\partial_r-j^2/r^2$.
+
+For $n=0$ put $R_0=a_r$, $Q=D_1R_0$. Since
+$R_0'+R_0/r=-\ii\kappa w$, we have $Q=-\ii\kappa w'$ and
+$R_0(1)=R_0'(1)=0$. Differentiating the scalar equation gives
+\[
+ D_1 Q=\ii\kappa(V-c)Q,\qquad \int_0^1 Qr^2\dd r=0.
+\]
+Indeed $2W'-\ii\kappa V'w=0$, and the integral follows by testing
+$D_1R_0$ against $r$. The regular $Q$ is nonzero by the wall data.
+In $X=r^2$, its equation is
+$4(XQ_X)_X-Q/X=\ii\kappa(1-X-c)Q$. The moment contradicts
+the comparison in \cite[\S3]{Ch} with $J(X)=\sqrt X$ and $L=0$.
+More precisely, the interior estimate (3.3) there bounds the initial
+part of $\int_0^1 QJ\dd X$, and Computation~3.1 bounds the final
+part strictly above that bound in modulus. Its parameter
+$b_1=\ell y$ may be zero. The scalar comparison uses $\kappa>0$,
+$\ell\ge0$, $\ell^3\le\kappa$ and the regular nonzero branches,
+as also recorded in \texttt{ZeroExclusion.lean}, theorem
+\texttt{zeroNonzero}. Here the comparison integral is twice the
+vanishing radial moment.
+
+For $n\ge1$ the constant $d_0$ drops out. Put
+$\Omega_1=D_n W$, $Y=2\ii\kappa w$. Taking divergence gives
+$D_n\pi=4\ii\kappa W$ and contraction gives
+$\ii\kappa(V-c)W+r\pi'=\Omega_1+Y$.
+Apply $D_n$, using
+$D_n(r\pi')=r(D_n\pi)'+2D_n\pi$, to get
+\begin{equation}\label{limit-eqs}
+ \begin{aligned}
+ \ii\kappa(V-c)\Omega_1&=D_n(\Omega_1+Y)-4\ii\kappa W,\\
+ \ii\kappa(V-c)Y&=D_nY+4\ii\kappa W .
+ \end{aligned}
+\end{equation}
+At the wall $W=W'=Y=0$ by divergence and no slip.
+These equations coincide with (2.4)--(2.5) of \cite{Ch} at $L=0$.
+
+For later comparison recall the six-state system (5.1) of \cite{Ch}
+at independent $\ell\ge0,\kappa>0,c\in\RR$. With
+$\theta=2X\partial_X$, $N=n^2+\ell^2X$, $\alpha=2\ell^2X/N$,
+$\rho=n^2/N$, $\beta=2\alpha\rho$, $m_c=\ii\kappa X(1-c-X)$,
+$M=N+m_c$, $b_c=4\ii\kappa X\rho$, it reads
+\begin{equation}\label{six}
+ \begin{aligned}
+ \theta^2Y&=MY-\alpha\theta Y+\beta\Omega_1-b_cW,\\
+ \theta^2\Omega_1&=(M-\beta)\Omega_1-m_cY+2\alpha\theta Y+
+                    \alpha\theta\Omega_1+2b_cW,\\
+ \theta^2 W&=NW+\alpha\theta W+X\Omega_1 .
+ \end{aligned}
+\end{equation}
+(In \cite[\S7]{Ch} the letter $\rho$ has another meaning.)
+At $\ell=0$ this is precisely \eqref{limit-eqs} together with
+$D_n W=\Omega_1$. Set $v=(Y,\Omega_1,W)$ and $\mathbf q=(v,\theta v)$.
+The Euler matrix of $\theta\mathbf q$ at zero is
+$A_0=\left(\begin{smallmatrix}0&I\\n^2I&0\end{smallmatrix}\right)$,
+with eigenvalues $\pm n$. The residue for ordinary $X$ differentiation
+is $A_0/2$. The regular solutions have the form
+\begin{equation}\label{germ}
+ \mathbf q=X^{n/2}\big((v_0,nv_0)+O(X)\big)
+\end{equation}
+with analytic factor. Indeed, after removal of $X^{n/2}$, the
+recurrence divisors $(n+2j)I-A_0$, $j\ge1$, are invertible with
+inverse $O_n(1/j)$. The other matrix coefficients are analytic and
+uniformly bounded on a fixed small complex disk for small $\ell$ and
+fixed $(n,\kappa,c)$. A convergent majorant follows by choosing a
+radius where the sum of the norms of their positive-order Taylor terms
+times $\sup_{j\ge1}\norm{((n+2j)I-A_0)^{-1}}$ is less than one.
+The germ therefore depends continuously on $\ell$.
+
+Smoothness of the original angular functions gives the leading limits
+in \eqref{germ}. To identify the resulting solution with the analytic
+germ, subtract it, divide by $X^{n/2}$, and project to the two
+eigenspaces. The difference satisfies integral equations from zero
+with bounded coefficients and kernels $1$ and $(s/X)^n$ for $0<s<X$,
+as in \cite[\S5]{Ch}. On a small interval this is a contraction.
+In particular $v_0\ne0$ for a nonzero candidate. The state continues
+analytically to the open right half-plane since the only possible
+poles are at zero and, for $\ell>0$, at $-n^2/\ell^2$. A nonzero
+solution has nonzero full state at each regular point.
+
+\subsection{Bounded products and the closed face of the boxes}
+Return to $\ell=0$. Normalize
+\[
+ \int_0^1 \left(\frac{r|W'|^2}{n^2}+\frac{|W|^2}{r}\right)\dd r=1 .
+\]
+Let $b_1=\norm{\Omega_1}_2/n$, $u_1=\norm Y_2$, $j_n$ the first
+positive zero of $J_n$, and $d_c=\operatorname{dist}(c,[0,1])$.
+We need the following specialization of \cite[(4.1)--(4.4)]{Ch}:
+\begin{align}
+ b_1\ge j_n\ge n,\quad nb_1^2\le\kappa+u_1b_1,\quad
+ j_n^2u_1&<4\kappa,\label{bounds}\\
+ -2/n^2-u_1b_1/(n\kappa)\le c&\le1+u_1b_1/(n\kappa),
+ \qquad \kappa d_c u_1\le4\kappa .\label{speed}
+\end{align}
+Indeed $1=-\ip{\Omega_1}W/n^2\le b_1\norm W_2/n$ and
+$j_n\norm W_2\le n$. Pair the first equation of \eqref{limit-eqs}
+with $W/n^2$ and write
+$P=-2\int_0^1r^2W'\overline W\dd r/n^2$.
+The real part gives $b_1^2=\kappa\im P-\re\ip Y{\Omega_1}/n^2$
+and $n|P|\le1$ by Cauchy--Schwarz. The imaginary part gives
+\[
+ c=\int_0^1\left(V\frac{r|W'|^2}{n^2}+
+        \left(V-\frac{2r^2}{n^2}\right)\frac{|W|^2}r\right)\dd r
+          +\frac{\im\ip Y{\Omega_1}}{n^2\kappa}.
+\]
+Finally testing the second equation with $Y$ gives
+$j_n^2u_1\le4\kappa\norm W_2<4\kappa$ in the real part,
+since $\norm W_2^2<\int |W|^2\dd r/r\le1$.
+The imaginary part for $c$ outside $[0,1]$ gives the distance estimate.
+
+For $\kappa\le0.011$, \eqref{bounds} gives $n\le5\kappa$, impossible.
+For $n\ge34$ and $\kappa\le n^3/4$ it gives $u_1\le n$ and
+$1\le1/4+1/n$, also impossible. Thus for $\kappa\le10000$ it
+suffices to consider $1\le n\le34$.
+
+Computation~6.1 of \cite{Ch} covers admissible parameter triples
+$(\kappa,\ell^2,c)$ in this range by a finite collection of closed
+boxes at order $n$. To see that the coverage applies at our limit,
+use the precise scalar premises of \texttt{hboxes}
+in \cite[\texttt{Main.lean}, lines 138--148]{Ch}. Keep
+$\kappa,c,b_1,u_1$ fixed and take $\ell>0$ small. Set
+$A_\ell=4\kappa+4\ell^2b_1/n$. Then
+\[
+ 81\ell<\kappa,\quad \ell^3\le\kappa,\quad
+ \ell(\ell^2+\max(5.78,(n-1)^2))\le\kappa .
+\]
+We have $(j_n^2+\ell^2)u_1\le A_\ell$ by the strict inequality in
+\eqref{bounds}, and $n^2j_n^2\le(n^2+\ell^2)b_1^2$.
+The other premises are \eqref{bounds}--\eqref{speed} with the same
+or weaker requirements, including
+$\kappa d_c u_1\le A_\ell+(\ell/n)\sqrt{A_\ell u_1}$.
+Coverage only requires these scalar witnesses. No solution of the
+boundary problem at the nearby parameters is assumed.
+The finite union is closed, so it contains $(\kappa,0,c)$.
+Computation~6.2 separates the regular and wall planes throughout
+each closed box, including $\ell=0$ where present
+\cite[\S14, consequences of the finite tests]{Ch}.
+The continuation of \eqref{germ} would yield a nonzero common trace
+at $X=1/2+3\ii/16$. This excludes the bounded range.
+
+\subsection{Large products and a strict limiting sign}
+Assume $\kappa\ge10000$. We have $n^3<4\kappa$ by the preceding
+order bound. If $|c|>3$ then $u_1\le2$ and
+$b_1\le1+\sqrt{1+\kappa}$, contradicting \eqref{speed}. Thus for
+all sufficiently small $\ell>0$,
+\[
+ k=\sqrt{n^2+\ell^2}<1.89\kappa^{1/3},\qquad |c|\le3 .
+\]
+These are precisely the large-product bounds (4.5) in \cite{Ch}.
+We recall the sign tests of \cite[\S7]{Ch} in the form needed here.
+They concern the two Hermitian forms $Q_1,Q_2$ of
+\cite[(7.1)--(7.4)]{Ch}, evaluated on solutions
+of \eqref{six} along the path
+\[
+ X=t(1+\ii\eta)\quad(0<t\le t_0),\qquad
+ X=1-y(1-0.36\ii),\quad y=1-t,\quad t_0\le t\le1 .
+\]
+Take $(t_0,\eta,\tau_0)=(1/2,0.36,1.65)$ for $k^2\ge3$,
+and $(3/8,0.6,0.55)$ otherwise, where $\tau_0$ is the parameter
+called $\tau$ in the first form of \cite[\S7]{Ch}. The match is at $1-y_e$, where
+$y_e$ is the largest $y\le1-t_0$ with
+$y\sqrt{\kappa(y+|c|)}\le128$. Put $m_0^2=n^2+\ell^2t$,
+$f=\min(1,m_0^2/49)$, $v_*=\max(\sqrt\kappa\,t,\sqrt{\kappa t|1-c|})$.
+For $n\le6$ entry is the first $t_*$ with $m_0=7$ or $v_*=28$.
+The match meets the auxiliary restrictions of Computation~7.3.
+Indeed $\lambda_e=y_e\sqrt{\kappa(y_e+|c|)}$ is either $128$
+or at least $100(1-t_0)^{3/2}$, hence exceeds $35$ and exceeds
+$49$ for the smaller join. Also
+$ky_e<1.89\lambda_e^{2/3}<49$ by $\kappa y_e^3\le\lambda_e^2$.
+The cited tests, applied for $\ell>0$, give the following.
+\begin{enumerate}
+\item For $n\le6$, $Q_1$ on nonzero regular states is positive
+at entry (Computation~7.1).
+\item $Q_1$ increases along nonzero solutions from entry to the
+join, or throughout the first segment for $n\ge7$.
+It agrees at the join with $Q_2$, which increases from the join
+to the match when that segment has positive length
+(Computation~7.2 and the join identity).
+\item $Q_2$ is negative on nonzero traces from the wall plane
+at the match (Computation~7.3).
+\end{enumerate}
+For fixed $n,\kappa,c$
+the join and match are unchanged for small $\ell$, and for $n\le6$
+entry is then given by $v_*=28$ independently of $\ell$, strictly
+before the join. The forms converge pointwise to their values at
+$\ell=0$. Indeed no integer $n$ has $n^2=3$, the correction at
+$k\ge100$ stays included for $n=100$, and $f=1$ throughout at $n=7$.
+In particular the piecewise formulas use the same branches from the
+right at these endpoints. In the second form the parameters
+$n^2/k^2$, $1-y(1-n^2/k^2)$ and $N/k^2$ all tend to one.
+
+Take two continuations of the alleged limiting solution to positive
+$\ell$. For the first keep the regular leading triple $v_0$ fixed.
+For the second keep the full state at the wall fixed. Each tends to
+the limiting solution at every fixed nonzero path point by the
+uniform recurrence above and continuous dependence of ordinary
+differential equations. The two need not be equal for $\ell>0$.
+The first two tests imply that at $\ell=0$ the regular first form
+is nonnegative and nondecreasing on the active interval. For $n\ge7$
+its initial limit at $t=0$ is zero by \eqref{germ}. These are weak
+inequalities, so a further argument is needed.
+
+We give the calculation recovering strictness. In the first form
+of \cite[(7.1)--(7.2)]{Ch}, at $\ell=0$ one has
+$m_0=n$, $f=\min(1,n^2/49)$ and $N=n^2$. The form is real
+analytic on $0<t<t_0$, since $\re(M/X)>0$ and the square root of
+$M$ continues there with positive real part. As $X\to0$ along the path,
+$m_c/M$, $b_c/M$ and $X/M$ are $O(X)$ and $\sqrt M\to n$.
+Consequently the fast entries $(f_0,f_1,f_2,f_3)$ of that source
+divided by $X^{n/2}$ tend to $(2Y_0,2\Omega_{1,0},0,0)$, where
+$v_0=(Y_0,\Omega_{1,0},W_0)$. Indeed the fast sums and differences
+have leading terms $Y\pm\theta Y/n$ and
+$\Omega_1\pm\theta\Omega_1/n$.
+The slow pair has leading terms $\sqrt\kappa(W,\theta W/n)$.
+Its Hermitian matrix has both diagonal entries $-0.75f$ and
+off-diagonal real part $1.3$. Hence
+\begin{equation}\label{strict}
+ \lim_{t\downarrow0}\frac{Q_1(t)}{|X|^n}
+ =\frac{100}{64n^2}\bigl(64|Y_0|^2+4|\Omega_{1,0}|^2\bigr)
+   +\kappa(2.6-1.5f)|W_0|^2>0 .
+\end{equation}
+If $Q_1$ vanished at the join, it would vanish on the entire active
+interval by the weak inequalities, hence throughout the first segment
+by real analyticity. This contradicts \eqref{strict}.
+The join value is therefore positive. Passing to the limit in the
+second-segment inequality for the regular continuation gives a
+positive value at the match, including the case of a match at the
+join. The wall continuation gives a nonpositive limiting value by
+the third test, at the very same state. This contradiction completes
+the proof of Lemma~\ref{limit}.
+\hfill$\square$
+
+\section{Long waves and the kinetic upper bound}\label{long}
+
+\begin{proposition}\label{low}
+For every fixed $0<K<\infty$ there are $\delta>0$, $\nu_K>0$ and
+$C_K$ such that for $0<\nu\le\nu_K$, $0<\ell\le K\nu$,
+$|\re s|\le\delta\nu$, the velocity resolvent exists and
+\begin{equation}\label{lowres}
+ (1+|s|/\nu)\bigl(\norm{u_\perp}_2+\nu\norm{u_z}_2\bigr)
+ \le C_K\bigl(\nu^{-1}\norm{g_\perp}_2+\norm{g_z}_2\bigr)
+\end{equation}
+when $(s-\LL_\nu)u=\PP g$. This holds on the disk before angular
+decomposition.
+\end{proposition}
+\begin{proof}
+Put $\ell=\nu\kappa$, $s=\nu\sigma$, $a=u_\perp$, $w=\nu u_z$,
+$F=(g_\perp/\nu,g_z)$ and $H=\sigma+\ii\kappa V-\Delta_x+\ell^2$.
+Writing the physical pressure as $\nu\pi$ we get
+\begin{equation}\label{scaled}
+ H a+\grad_x\pi=F_\perp,\qquad
+ H w-2x\cdot a+\ii\nu^2\kappa\pi=F_z,\qquad
+ \Div_x a=-\ii\kappa w .
+\end{equation}
+Both velocities vanish at the wall. Since $\kappa>0$, $w$ has mean
+zero. We keep this constraint in the limit even if $\kappa\to0$.
+
+Take a bounded right inverse $\mathcal B:L^2_0(\DD)\to H^1_0(\DD)^2$
+of divergence, where the subscript zero on $L^2$ denotes zero mean.
+Choose $M$ large depending on $K$ and $\norm{\mathcal B}$, and then
+$\nu_K$ so small that $M\nu_K^2\le1$. Test \eqref{scaled} with
+\[
+ \left(a+\ii\kappa(1-M\nu^2)\mathcal B w,\ M w\right).
+\]
+The first entry has divergence $-\ii\kappa M\nu^2 w$, so pressure
+cancels including its constant part.
+Rotate the identity by $\exp(-\ii\,\mathrm{sign}(\im\sigma)\pi/4)$
+with either sign at zero, and take real parts. For $|\re\sigma|\le1$
+the coefficient of the diagonal mass is bounded below by
+$(|\sigma|-2)/\sqrt2$. Write $D_0^2=\norm a_2^2+M\norm w_2^2$,
+$D_1^2=\norm{\grad_x a}_2^2+M\norm{\grad_x w}_2^2$.
+The mass cross term is bounded by
+$K\norm{\mathcal B}|\sigma|\norm a_2\norm w_2
+\le |\sigma|D_0^2/4$ for $M$ large, and the diffusion cross term by
+$D_1^2/4+C_K D_0^2$. The transport, lift and bounded
+$\ell^2$ terms cost at most $C_K D_0^2$. It follows that
+\begin{equation}\label{compact-est}
+ |\sigma|D_0^2+D_1^2\le C_K\left(D_0^2+\norm F_2 D_0\right).
+\end{equation}
+In particular \eqref{lowres} holds at large $|\sigma|$.
+
+If the estimate failed near the imaginary axis for bounded
+$|\sigma|$, there would be a sequence with $\nu\to0$,
+$\re\sigma\to0$, $D_0=1$ and $\norm F_2\to0$. Pass to a subsequence
+with convergent $\kappa,\sigma$ and strong $L^2$ convergence of the
+velocities by \eqref{compact-est}. Testing the transverse equation
+against $\mathcal B$ of an arbitrary mean-zero scalar bounds the
+pressure fluctuation in $L^2$. Pass weakly in $H^1_0$ for velocity
+and $L^2$ for that fluctuation. Use only scalar tests of zero mean
+in the axial equation. This removes the possibly unbounded mean
+pressure and leaves precisely a constant $d_0$ in the limit.
+We obtain a nonzero solution of \eqref{pencil}, impossible by
+Lemma~\ref{limit}. This proves the asserted estimate in some fixed
+strip. At each fixed $\nu,\ell$ the fiber is a bounded perturbation
+of the disk Stokes generator with compact resolvent, so injectivity
+gives surjectivity by Fredholm theory.
+\end{proof}
+
+For these modes Chandler's strict stability at each fixed Reynolds
+number \cite[Theorem~1.1]{Ch} excludes any spectrum to the right of
+the strip. Hence for $\gamma\le\delta/2$ the weighted solution from
+compactly supported forcing is in $L^2$ in time on each fiber.
+Extend by zero to $t<0$ and apply the Fourier transform. Its equation
+at $s=-\gamma\nu+\ii\tau$ has right side
+$\PP\widehat g+(2\pi)^{-1/2}u_{\rm in}$ in the unitary convention.
+The initial value term follows either from the distributional
+derivative or from the semigroup Laplace transform.
+The $L^2_\tau$ norm of $(1+|\tau|/\nu)^{-1}$ is $\sqrt{2\nu}$.
+Thus \eqref{lowres} gives
+\[
+ \norm{u_\perp}_{t,2}+\nu\norm{u_z}_{t,2}
+ \lp_K \nu^{-1/2}\norm{u_{\rm in}}_2+\nu^{-1}\norm g_{t,2}
+ =\nu^{-1/2}X .
+\]
+This proves \eqref{product} also in the long-wave range.
+
+Choose $K$ once for Sections~\ref{short}--\ref{wall}, and decrease
+$\gamma,\nu_*$ to meet the remaining restrictions. Integrating
+\eqref{energy}, then summing the squared estimates in the angular
+orders and integrating or summing in $\ell$ proves \eqref{L2goal}.
+In doing this one bounds the supremum of the sum by the sum of
+the modal suprema. Approximation extends the estimate to all
+$u_{\rm in}\in\Hs$ and $g\in L^2_tL^2$. In particular \eqref{semigroup}
+holds with $c=\gamma$. Integration of the semigroup proves the
+resolvent upper bound in \eqref{resgain}, even for every $\re s\ge0$.
+
+\section{Sharpness on periodic and infinite pipes}\label{sharpness}
+Choose a smooth compactly supported, divergence-free horizontal field
+$b_0$ of angular order one on the disk with $x\cdot b_0\ne0$, for
+example $b_0=\nabla^\perp(\chi(r)\exp(\ii\theta))$ with a nonzero
+smooth annular bump $\chi$. Force the steady equation with
+$g=(-\Delta_x b_0,0)$. On the mean fiber the solution is
+\begin{equation}\label{lower}
+ u_\perp=b_0/\nu,\qquad
+ u_z=2(-\Delta_{\DD,\mathrm D})^{-1}(x\cdot b_0)/\nu^2 ,
+\end{equation}
+where the scalar inverse has Dirichlet data. This yields a lower
+bound $c\nu^{-2}$ independent of the period, since the common
+normalization cancels.
+
+On the infinite pipe one must use a band of positive measure.
+At fixed $\nu$, restrict the steady velocity-pressure system to
+angular order one. It is a continuous family of bounded maps
+\[
+ (H^2\cap H^1_0)^3\times H^1\ \longrightarrow\
+ (L^2)^3\times H^1
+\]
+on the disk in that order, including the prescribed divergence
+as last output. At $\ell=0$ there is no pressure constant in this
+order and the divergence datum has integral zero automatically.
+The transverse Dirichlet Stokes solver followed by the scalar
+Dirichlet inverse gives an isomorphism. Continuity of the inverse
+therefore gives at least half the norm ratio from \eqref{lower}
+throughout some positive interval of $\ell$, possibly depending
+on $\nu$. The chosen force stays solenoidal at every $\ell$.
+Multiplying by an $L^2$ frequency envelope in this interval and
+using Plancherel proves the lower bound in \eqref{resgain}.
+
+Finally, the integral of $S_\nu(t)$ over $t>A/\nu$ has norm at most
+$C\exp(-cA)\nu^{-2}$ by \eqref{semigroup}. Choose $A$ fixed so
+this is less than half the lower bound for $(-\LL_\nu)^{-1}$.
+The integral up to $A/\nu$ then has norm at least $c'\nu^{-2}$,
+forcing a velocity gain at least $c''\nu^{-1}$. The norm of the real
+evolution equals the norm of its complexification by the sum of squares
+for real and imaginary parts. This proves Theorem~\ref{linear}.
+
+\section{Nonlinear stability with a length-independent radius}
+
+We first adapt the Stokes-pressure argument of \cite[Lemma~4.2 and
+Proposition~4.3]{Goel}. The pressure itself need not have a
+period-independent $L^2$ bound. We split off its disk mean.
+
+\begin{lemma}\label{stokespress}
+For $v\in D(\mA)$ one has
+\begin{equation}\label{adv}
+ |\re\ip{V\partial_z v}{\mA v}|
+ \le C\bigl(\norm{\grad v}_2^2+
+       \norm{\grad v}_2^{3/2}\norm{\mA v}_2^{1/2}\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Integration against $-\Delta v$ costs $C\norm{\grad v}_2^2$
+since the undifferentiated transport cancels in real part and
+$V$ vanishes at the wall. For the pressure part work on a single
+axial Fourier fiber, writing $\mA v=-\Delta_\ell v+\grad_\ell p$
+and $p=p'+\bar p$, where the bar here denotes the disk average.
+Let $\Delta_\ell\phi=p'$ with homogeneous Neumann boundary condition
+and zero disk average. Disk Neumann regularity gives
+\[
+ \norm{\grad_\ell\phi}_{H^1(\DD)}\lp\norm{p'}_{L^2(\DD)}
+\]
+uniformly in $\ell$. Indeed the positive Neumann eigenvalues are
+separated from zero, and both $|\ell|\sqrt\lambda/(\lambda+\ell^2)$
+and $\lambda/(\lambda+\ell^2)$ are bounded. Orthogonality and
+Green's identity yield
+\[
+ -\norm{p'}_{L^2(\DD)}^2
+ =\ip{\grad_\ell p}{\grad_\ell\phi}
+ =\ip{\Delta_\ell v}{\grad_\ell\phi}
+ =\ip{\partial_n v}{\grad_\ell\phi}_{\partial\DD}.
+\]
+For the last equality, $v$ has zero trace and the interior term
+against $\grad_\ell\Delta_\ell\phi$ vanishes by incompressibility.
+These identities also follow by smooth approximation. For $\ell\ne0$
+the axial components of both $v$ and $\mA v$ have zero disk
+integral by the solenoidal normal condition. Integration of the
+axial Stokes equation then gives
+$\ii\ell|\DD|\bar p=\int_{\partial\DD}\partial_n v_z$.
+Thus in all cases
+\[
+ \norm{p'}_{L^2(\DD)}+|\ell\bar p|
+ \lp \norm{\partial_n v}_{L^2(\partial\DD)} .
+\]
+Pair $V\ii\ell v$ against $\grad_\ell p'$ by parts, using
+$\Div_\ell(V\ii\ell v)=-2\ii\ell W(v)$. For the constant part
+use $|\ell|\norm{v_z}_2|\ell\bar p|$ up to a disk constant.
+Summing the pairings costs at most
+$C\norm{\grad v}_2\norm{\partial_n v}_{L^2(\partial\Omega)}$.
+The disk multiplicative trace inequality, integrated in $z$, and
+\eqref{stokes} prove \eqref{adv}.
+\end{proof}
+
+Let $Y=\norm{u_{\rm in}}_{H^1}+\nu^{-1/2}\norm g_{t,2}$
+for \eqref{forced}. Testing the weighted equation against $\mA u$
+and using Lemma~\ref{stokespress} yields, after absorption,
+\[
+ \partial_t\norm{\grad u}_2^2+\nu\norm{\mA u}_2^2
+ \lp \nu^{-1/3}\norm{\grad u}_2^2
+        +\nu^{-1}\big(\norm{W(u)}_2^2+\norm g_2^2\big).
+\]
+The power $-1/3$ comes from Young's inequality with exponents
+$4$ and $4/3$. The integrated right side is
+$O((\nu^{-1/3}\nu^{-3}+\nu^{-1}\nu^{-2}+1)Y^2)$ by \eqref{L2goal}.
+Consequently
+\begin{equation}\label{level}
+ \sup_{t\ge0}\norm{u(t)}_{H^1}+\sqrt\nu\norm u_{L^2_tH^2}
+ \lp \nu^{-5/3}Y .
+\end{equation}
+The test is justified first on strong linear solutions on finite
+intervals. These follow from the self-adjoint Stokes equation with
+$L^2$ forcing, since the lower order terms are controlled by the
+energy space on each finite interval. Approximation in $H^1_0\cap\Hs$
+and $L^2_t L^2$ gives \eqref{level} and continuity in $H^1$.
+
+\begin{proof}[Proof of Theorem~\ref{nonlinear}]
+On $C_b([0,\infty);H^1_0\cap\Hs)\cap L^2_tH^2$ take the norm
+\[
+ \norm u_{\mathcal X}=
+ \nu\sup_t\norm{u(t)}_2+\nu^{3/2}\norm u_{L^2_tH^1}
+ +\nu^{5/3}\sup_t\norm{u(t)}_{H^1}
+ +\nu^{13/6}\norm u_{L^2_tH^2}.
+\]
+The solution of \eqref{forced} has norm at most $CY$ by
+\eqref{L2goal} and \eqref{level}. The three-dimensional Agmon
+inequality $\norm u_\infty\lp\norm u_{H^1}^{1/2}\norm u_{H^2}^{1/2}$
+has a uniform constant by applying the ordinary inequality on
+unit slabs of the lift. Hence
+\begin{align*}
+ \norm{\ee^{-\gamma\nu t} u\cdot\grad v}_{t,2}
+ &\lp \norm u_{L^2_tH^1}^{1/2}\norm u_{L^2_tH^2}^{1/2}
+                  \sup_t\norm{v(t)}_{H^1}\\
+ &\lp \nu^{-7/2}\norm u_{\mathcal X}\norm v_{\mathcal X}.
+\end{align*}
+After the linear solve with zero initial data this bilinear map costs
+$C\nu^{-4}$. Taking $g=-\ee^{-\gamma\nu t}u\cdot\grad u$ in
+\eqref{forced} thus gives a contraction on the ball of radius
+$2C\norm{u_{\rm in}}_{H^1}$ for sufficiently small $\epsilon$.
+Undo the weight to obtain \eqref{ns} and \eqref{nonlin-decay}.
+The solution is real by conjugation. For uniqueness among strong
+solutions on each finite interval, test the difference equation
+in $L^2$, moving the derivative in the surviving nonlinear term to
+the difference. One solution belongs to $L^2_t L^\infty$ by the
+same inequality, giving an integrable Gronwall coefficient for
+each $\nu>0$.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AK}
+P.-O.~\AA s\'en and G.~Kreiss,
+\emph{Resolvent bounds for pipe Poiseuille flow},
+J. Fluid Mech. \textbf{568} (2006), 451--471.
+\href{https://doi.org/10.1017/S0022112006002618}{doi:10.1017/S0022112006002618}.
+\bibitem{Ch}
+J.~Chandler,
+\emph{Linear stability of Hagen--Poiseuille flow at every Reynolds number},
+18 December 2026, paper and accompanying verification archive.
+\href{https://doi.org/10.5281/zenodo.25445398}{doi:10.5281/zenodo.25445398}.
+\bibitem{CWZ}
+Q.~Chen, D.~Wei and Z.~Zhang,
+\emph{Linear stability of pipe Poiseuille flow at high Reynolds number regime},
+Comm. Pure Appl. Math. \textbf{76} (2023), 1868--1964.
+\href{https://arxiv.org/abs/1910.14245}{arXiv:1910.14245}.
+\bibitem{Goel}
+D.~Goel, \emph{Laminar 3D periodic pipe flow resists turbulence below
+a power-law threshold at high Reynolds number}, v2 (2026).
+\href{https://doi.org/10.5281/zenodo.25664026}{doi:10.5281/zenodo.25664026}.
+\bibitem{GoelA}
+D.~Goel, \emph{Radial velocity in linearized pipe flow can grow by the cube root
+of the Reynolds number at prescribed times}, v1 (2026).
+\href{https://doi.org/10.5281/zenodo.25672146}{doi:10.5281/zenodo.25672146}.
+\bibitem{KLH}
+G.~Kreiss, A.~Lundbladh and D.~S.~Henningson,
+\emph{Bounds for threshold amplitudes in subcritical shear flows},
+J. Fluid Mech. \textbf{270} (1994), 175--198.
+\bibitem{Ma}
+Y.~Ma, \emph{The transition threshold of Hagen--Poiseuille pipe flow: prove or disprove that perturbations of size
+$o(1/\mathrm{Re})$ in $H^2$ do not trigger transition}, Physics Commons, problem PC-90746 (December 23, 2026,
+updated December 25, 2026), \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/5778}{GitHub issue 5778}.
+\bibitem{MT}
+A.~Meseguer and L.~N.~Trefethen,
+\emph{Linearized pipe flow to Reynolds number $10^7$},
+J. Comput. Phys. \textbf{186} (2003), 178--197.
+\bibitem{SH}
+P.~J.~Schmid and D.~S.~Henningson,
+\emph{Optimal energy density growth in Hagen--Poiseuille flow},
+J. Fluid Mech. \textbf{277} (1994), 197--225.
+\href{https://doi.org/10.1017/S0022112094002739}{doi:10.1017/S0022112094002739}.
+\end{thebibliography}
+\end{document}
