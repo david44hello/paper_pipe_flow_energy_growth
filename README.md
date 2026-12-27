@@ -14,6 +14,7 @@ We study small disturbances of laminar flow in a circular pipe with no-slip wall
 
 - `paper/pipe_flow_energy_growth_v1.pdf`: the paper (v1, 13 pages).
 - `paper/pipe_flow_energy_growth_v1.tex`: its LaTeX source.
+- `lean/`: partial Lean 4 formalization ([proof guide](lean/README.md)).
 - `SHA256SUMS`: checksums of the files.
 
 ## License
@@ -28,6 +29,8 @@ We study small disturbances of laminar flow in a circular pipe with no-slip wall
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
 - **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 02:29:15 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981784** (`2026-12-27 03:17:11 UTC`)
+
+- **`v1-lean`** — [`timestamps/v1-lean/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_pipe_flow_energy_growth/blob/main/timestamps/v1-lean/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1-lean/SHA256SUMS.txt`](https://github.com/david44hello/paper_pipe_flow_energy_growth/blob/main/timestamps/v1-lean/SHA256SUMS.txt) (26 files: Lean 4 formalization under `lean/`) | RFC 3161 (DigiCert): `2026-12-27 09:22:18 UTC` (verified) | Bitcoin (OpenTimestamps): Pending confirmation
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
